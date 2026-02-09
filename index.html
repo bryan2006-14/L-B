@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>San Valentín - Árbol del Amor</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Quicksand:wght@300;400;500&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe6f0 100%);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            cursor: pointer;
+        }
+        
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        /* Secuencia 1: Corazón inicial y subrayado - RESPONSIVO */
+        .heart-initial {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            opacity: 0;
+            animation: fadeInHeart 1s ease-in forwards, pulse 2s ease-in-out infinite 1s;
+            cursor: pointer;
+            z-index: 100;
+        }
+        
+        .heart-initial::before,
+        .heart-initial::after {
+            content: "";
+            position: absolute;
+            width: 60px;
+            height: 95px;
+            background: #d63447;
+            border-radius: 60px 60px 0 0;
+            box-shadow: 0 10px 30px rgba(214, 52, 71, 0.4);
+            transition: transform 0.3s ease;
+        }
+        
+        .heart-initial:hover::before,
+        .heart-initial:hover::after {
+            transform: scale(1.1);
+        }
+        
+        .heart-initial::before {
+            left: 60px;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+        }
+        
+        .heart-initial::after {
+            left: 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+        
+        .click-instruction {
+            position: absolute;
+            font-family: 'Quicksand', sans-serif;
+            color: #666;
+            font-size: 16px;
+            margin-top: 150px;
+            opacity: 0;
+            animation: fadeInText 1s ease-in 1.5s forwards;
+            font-style: italic;
+        }
+        
+        .text-valentines {
+            position: absolute;
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 600;
+            color: #333;
+            margin-left: 150px;
+            opacity: 0;
+            animation: fadeInText 1s ease-in 0.5s forwards;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .underline {
+            position: absolute;
+            height: 4px;
+            background: linear-gradient(90deg, #d63447, #ff1744);
+            margin-left: 150px;
+            margin-top: 50px;
+            width: 0;
+            animation: drawLine 0.8s ease-in 1.5s forwards;
+            box-shadow: 0 2px 10px rgba(214, 52, 71, 0.3);
+        }
+        
+        /* Elementos que aparecen después del clic */
+        .floor {
+            position: absolute;
+            bottom: 150px;
+            width: 80%;
+            height: 4px;
+            background: #333;
+            opacity: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        /* Secuencia 3 y 4: Tronco y ramas del árbol */
+        .tree {
+            position: absolute;
+            bottom: 150px;
+            opacity: 0;
+        }
+        
+        .trunk {
+            position: relative;
+            width: 20px;
+            height: 0;
+            background: linear-gradient(to bottom, #8b6f47, #6b5639);
+            margin: 0 auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+        }
+        
+        .branches {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+        }
+        
+        .branch {
+            position: absolute;
+            background: #8b6f47;
+            transform-origin: bottom;
+            opacity: 0;
+            box-shadow: 1px 0 5px rgba(0,0,0,0.2);
+        }
+        
+        /* Corazones cayendo */
+        .heart-tree {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            opacity: 0;
+        }
+        
+        .heart-tree::before,
+        .heart-tree::after {
+            content: "";
+            position: absolute;
+            width: 8px;
+            height: 13px;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .heart-tree::before {
+            left: 8px;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+        }
+        
+        .heart-tree::after {
+            left: 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+        
+        /* Animación de caída de hojas */
+        @keyframes fall {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0.3;
+                transform: translateY(500px) rotate(360deg);
+            }
+        }
+        
+        /* Texto del poema - RESPONSIVO */
+        .poem {
+            position: absolute;
+            left: 50px;
+            top: 150px;
+            font-family: 'Quicksand', sans-serif;
+            color: #333;
+            opacity: 0;
+            line-height: 1.8;
+            z-index: 10;
+        }
+        
+        .poem-line {
+            opacity: 0;
+        }
+        
+        .love-you {
+            font-weight: 600;
+            font-size: 22px;
+            margin-top: 20px;
+        }
+        
+        /* Contador - RESPONSIVO */
+        .counter {
+            position: absolute;
+            bottom: 80px;
+            left: 50px;
+            font-family: 'Quicksand', sans-serif;
+            color: #333;
+            opacity: 0;
+            z-index: 10;
+        }
+        
+        .counter-text {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .counter-numbers {
+            font-size: 28px;
+            font-weight: 600;
+            color: #d63447;
+        }
+        
+        /* Frase animada en esquina derecha - RESPONSIVO */
+        .animated-phrase {
+            position: absolute;
+            top: 100px;
+            right: 80px;
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 600;
+            color: #d63447;
+            opacity: 0;
+            z-index: 10;
+            text-shadow: 0 2px 10px rgba(214, 52, 71, 0.3);
+        }
+        
+        .phrase-text {
+            display: inline-block;
+            opacity: 0;
+        }
+        
+        /* Canvas del corazón animado */
+        #heartCanvas {
+            position: absolute;
+            bottom: 145px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            filter: drop-shadow(0 15px 40px rgba(214, 52, 71, 0.4));
+            z-index: 5;
+        }
+        
+        /* Animaciones */
+        @keyframes fadeInHeart {
+            to { opacity: 1; }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes fadeInText {
+            to { opacity: 1; }
+        }
+        
+        @keyframes drawLine {
+            to { width: 220px; }
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        @keyframes growTrunk {
+            to { 
+                height: 150px;
+                opacity: 1;
+            }
+        }
+        
+        @keyframes fadeInLine {
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; }
+            10%, 40% { opacity: 1; }
+            50%, 90% { opacity: 0; }
+        }
+        
+        /* Movimiento del árbol hacia la derecha */
+        @keyframes moveRight {
+            to {
+                transform: translateX(200px);
+            }
+        }
+        
+        .tree-container {
+            opacity: 0;
+        }
+        
+        /* ============ MEDIA QUERIES PARA MÓVILES ============ */
+        @media (max-width: 768px) {
+            /* Secuencia 1 - Móvil */
+            .heart-initial {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .heart-initial::before,
+            .heart-initial::after {
+                width: 35px;
+                height: 55px;
+            }
+            
+            .heart-initial::before {
+                left: 35px;
+            }
+            
+            .click-instruction {
+                font-size: 14px;
+                margin-top: 90px;
+            }
+            
+            .text-valentines {
+                font-size: 20px;
+                margin-left: 85px;
+            }
+            
+            .underline {
+                height: 3px;
+                margin-left: 85px;
+                margin-top: 28px;
+            }
+            
+            @keyframes drawLine {
+                to { width: 130px; }
+            }
+            
+            /* Punto y suelo - Móvil */
+            .floor {
+                bottom: 80px;
+                height: 3px;
+            }
+            
+            /* Árbol - Móvil */
+            .tree {
+                bottom: 80px;
+            }
+            
+            .trunk {
+                width: 12px;
+            }
+            
+            @keyframes growTrunk {
+                to { 
+                    height: 80px;
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes moveRight {
+                to {
+                    transform: translateX(80px);
+                }
+            }
+            
+            /* Poema - Móvil */
+            .poem {
+                left: 20px;
+                top: 80px;
+                font-size: 14px;
+                line-height: 1.6;
+            }
+            
+            .love-you {
+                font-size: 16px;
+                margin-top: 15px;
+            }
+            
+            /* Contador - Móvil */
+            .counter {
+                bottom: 30px;
+                left: 20px;
+                right: 20px;
+            }
+            
+            .counter-text {
+                font-size: 11px;
+            }
+            
+            .counter-numbers {
+                font-size: 16px;
+                line-height: 1.3;
+            }
+            
+            /* Frase animada - Móvil */
+            .animated-phrase {
+                top: 50px;
+                right: 20px;
+                left: 20px;
+                text-align: right;
+                font-size: 18px;
+            }
+            
+            /* Canvas corazón - Móvil */
+            #heartCanvas {
+                bottom: 75px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .click-instruction {
+                font-size: 12px;
+                margin-top: 80px;
+            }
+            
+            .poem {
+                font-size: 12px;
+                top: 70px;
+            }
+            
+            .counter-numbers {
+                font-size: 14px;
+            }
+            
+            .animated-phrase {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Secuencia 1 - Click para iniciar -->
+        <div id="sequence1" style="opacity: 1;">
+            <div class="heart-initial" id="startHeart"></div>
+            <div class="text-valentines">San Valentín</div>
+            <div class="underline"></div>
+            <div class="click-instruction">Haz clic en el corazón para comenzar</div>
+        </div>
+        
+        <!-- Elementos que aparecen después del clic -->
+        <div class="floor" id="floor"></div>
+        
+        <!-- Árbol -->
+        <div class="tree-container" id="treeContainer">
+            <div class="tree" id="tree">
+                <div class="trunk" id="trunk"></div>
+                <div class="branches" id="branches"></div>
+            </div>
+        </div>
+        
+        <!-- Corazón animado con canvas -->
+        <canvas id="heartCanvas"></canvas>
+        
+        <!-- Poema -->
+        <div class="poem" id="poem">
+            <div class="poem-line">Para el amor de mi vida:</div>
+            <div class="poem-line" style="margin-top: 20px;">Si pudiera elegir un lugar</div>
+            <div class="poem-line">seguro, sería a tu lado.</div>
+            <div class="poem-line" style="margin-top: 20px;">Cuanto más tiempo estoy</div>
+            <div class="poem-line">contigo más te amo.</div>
+            <div class="poem-line love-you">— I Love You!</div>
+        </div>
+        
+        <!-- Frase animada -->
+        <div class="animated-phrase" id="animatedPhrase">
+            <span class="phrase-text">L & B in your mind</span>
+            <span class="phrase-text">L & B forever</span>
+        </div>
+        
+        <!-- Contador -->
+        <div class="counter" id="counter">
+            <div class="counter-text">Mi amor por ti comenzó hace...</div>
+            <div class="counter-numbers" id="counterDisplay">0 días 0 horas 0 minutos 0 segundos</div>
+        </div>
+    </div>
+    
+    <script>
+        // Detectar si es móvil
+        const isMobile = window.innerWidth <= 768;
+        
+        // Configurar canvas responsivo
+        const canvas = document.getElementById("heartCanvas");
+        const canvasSize = isMobile ? 300 : 500;
+        canvas.width = canvasSize;
+        canvas.height = canvasSize;
+        
+        // Variables para controlar el estado
+        let animationStarted = false;
+        
+        // FECHA DE INICIO DEL AMOR (ajusta esta fecha según cuando comenzaron)
+        // Formato: Año, Mes-1, Día, Hora, Minuto, Segundo
+        // Ejemplo: 15 de junio de 2022 a las 14:30:00 sería:
+        const loveStartDate = new Date(2022, 5, 15, 14, 30, 0); // Enero = 0, Febrero = 1, etc.
+        
+        // Función para calcular el tiempo transcurrido
+        function calculateTimeSince() {
+            const now = new Date();
+            const diff = now - loveStartDate;
+            
+            // Calcular días, horas, minutos y segundos
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            return { days, hours, minutes, seconds };
+        }
+        
+        // Función para formatear el tiempo
+        function formatTime(time) {
+            return `${time.days} días ${time.hours} horas ${time.minutes.toString().padStart(2, '0')} minutos ${time.seconds.toString().padStart(2, '0')} segundos`;
+        }
+        
+        // Actualizar contador
+        function updateCounter() {
+            const timeSince = calculateTimeSince();
+            const counterDisplay = document.getElementById('counterDisplay');
+            if (counterDisplay) {
+                counterDisplay.textContent = formatTime(timeSince);
+            }
+        }
+        
+        // Función para iniciar todas las animaciones
+        function startAnimations() {
+            if (animationStarted) return;
+            animationStarted = true;
+            
+            // Ocultar secuencia 1
+            const sequence1 = document.getElementById('sequence1');
+            sequence1.style.transition = 'opacity 0.5s';
+            sequence1.style.opacity = '0';
+            
+            // Mostrar suelo
+            setTimeout(() => {
+                const floor = document.getElementById('floor');
+                floor.style.animation = 'fadeIn 0.3s ease-in forwards';
+                
+                // Mostrar árbol
+                const treeContainer = document.getElementById('treeContainer');
+                const trunk = document.getElementById('trunk');
+                
+                treeContainer.style.opacity = '1';
+                trunk.style.animation = `growTrunk 1s ease-out forwards`;
+                
+                // Crear ramas después de un breve retraso
+                setTimeout(() => {
+                    createBranches();
+                    treeContainer.style.animation = `moveRight 1s ease-in-out forwards`;
+                }, 1000);
+                
+                // Mostrar contador después de 2.5 segundos
+                setTimeout(() => {
+                    const counter = document.getElementById('counter');
+                    counter.style.animation = 'fadeIn 1s ease-in forwards';
+                    // Actualizar contador inmediatamente
+                    updateCounter();
+                }, 2500);
+                
+                // Mostrar corazón canvas después de 3 segundos
+                setTimeout(() => {
+                    createCanvasHeart();
+                    canvas.style.animation = 'fadeIn 1s ease-in forwards';
+                }, 3000);
+                
+                // Mostrar poema después de 4 segundos
+                setTimeout(() => {
+                    const poem = document.getElementById('poem');
+                    poem.style.animation = 'fadeIn 1s ease-in forwards';
+                    
+                    // Animar líneas del poema
+                    const poemLines = document.querySelectorAll('.poem-line');
+                    poemLines.forEach((line, index) => {
+                        line.style.animation = `fadeInLine 0.8s ease-in forwards`;
+                        line.style.animationDelay = `${index * 0.5}s`;
+                    });
+                }, 4000);
+                
+                // Mostrar frase animada después de 7 segundos
+                setTimeout(() => {
+                    const phrase = document.getElementById('animatedPhrase');
+                    phrase.style.animation = 'fadeIn 1s ease-in forwards';
+                    
+                    // Animar textos alternantes
+                    const phraseTexts = document.querySelectorAll('.phrase-text');
+                    phraseTexts.forEach((text, index) => {
+                        text.style.animation = 'fadeInOut 6s ease-in-out infinite';
+                        text.style.animationDelay = `${index * 3}s`;
+                    });
+                }, 7000);
+                
+                // Iniciar lluvia de corazones
+                startHeartRain();
+                
+            }, 500);
+        }
+        
+        // Evento de clic en el corazón inicial
+        document.getElementById('startHeart').addEventListener('click', startAnimations);
+        
+        // También permitir clic en toda la pantalla para empezar (opcional)
+        document.body.addEventListener('click', function(e) {
+            if (!animationStarted && e.target.closest('#startHeart')) {
+                return; // Ya manejado por el clic en el corazón
+            }
+            if (!animationStarted && e.target === document.body) {
+                startAnimations();
+            }
+        });
+        
+        // Crear ramas del árbol - RESPONSIVO
+        function createBranches() {
+            const branchesContainer = document.getElementById('branches');
+            const scaleFactor = isMobile ? 0.5 : 1;
+            const branchData = [
+                { height: 100 * scaleFactor, rotation: -45, left: -40 * scaleFactor, delay: 0 },
+                { height: 90 * scaleFactor, rotation: 45, left: 40 * scaleFactor, delay: 0.1 },
+                { height: 80 * scaleFactor, rotation: -30, left: -35 * scaleFactor, delay: 0.2 },
+                { height: 70 * scaleFactor, rotation: 30, left: 35 * scaleFactor, delay: 0.3 },
+                { height: 60 * scaleFactor, rotation: -20, left: -30 * scaleFactor, delay: 0.4 },
+                { height: 50 * scaleFactor, rotation: 20, left: 30 * scaleFactor, delay: 0.5 }
+            ];
+            
+            branchData.forEach((data, index) => {
+                const branch = document.createElement('div');
+                branch.className = 'branch';
+                branch.style.width = (isMobile ? 2 : 4) + 'px';
+                branch.style.height = data.height + 'px';
+                branch.style.left = data.left + 'px';
+                branch.style.bottom = (index * (isMobile ? 10 : 20)) + 'px';
+                branch.style.transform = `rotate(${data.rotation}deg)`;
+                branch.style.animation = `fadeIn 0.5s ease-in ${data.delay}s forwards`;
+                branchesContainer.appendChild(branch);
+            });
+        }
+        
+        // ========== CORAZÓN ANIMADO EN CANVAS - RESPONSIVO ==========
+        function createCanvasHeart() {
+            const ctx = canvas.getContext("2d");
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2 + 10;
+            const scale = isMobile ? 8 : 14;
+            
+            /* ---------- ECUACIÓN CORAZÓN ---------- */
+            function heartEq(t) {
+                return {
+                    x: 16 * Math.pow(Math.sin(t), 3),
+                    y: -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t))
+                };
+            }
+            
+            /* ---------- DIBUJAR CORAZÓN PEQUEÑO ---------- */
+            function drawSmallHeart(x, y, s, color, alpha) {
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = color;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = color;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.bezierCurveTo(x - s, y - s, x - s * 2, y + s/2, x, y + s * 2);
+                ctx.bezierCurveTo(x + s * 2, y + s/2, x + s, y - s, x, y);
+                ctx.fill();
+                ctx.restore();
+            }
+            
+            /* ---------- BORDE ANIMADO ---------- */
+            const border = [];
+            for (let t = 0; t <= Math.PI * 2; t += 0.03) {
+                const p = heartEq(t);
+                border.push({
+                    x: cx + p.x * scale,
+                    y: cy + p.y * scale,
+                    size: isMobile ? 4 : 7,
+                    baseSize: isMobile ? 4 : 7
+                });
+            }
+            
+            let borderIndex = 0;
+            let time = 0;
+            
+            /* ---------- RELLENO ---------- */
+            const fill = [];
+            const MAX_FILL = isMobile ? 400 : 700;
+            
+            function randomInsideHeart() {
+                let t = Math.random() * Math.PI * 2;
+                let p = heartEq(t);
+                let r = Math.pow(Math.random(), 0.6) * 0.96;
+                let centerBias = Math.abs(p.x) < 1 ? 0.88 : 1;
+                r *= centerBias;
+                
+                return {
+                    x: cx + p.x * scale * r,
+                    y: cy + p.y * scale * r,
+                    size: Math.random() * (isMobile ? 2 : 3) + (isMobile ? 2.5 : 4),
+                    baseSize: Math.random() * (isMobile ? 2 : 3) + (isMobile ? 2.5 : 4),
+                    color: `hsl(${Math.random() * 20 + 340}, 80%, ${Math.random() * 15 + 50}%)`,
+                    alpha: 0,
+                    targetAlpha: Math.random() * 0.3 + 0.7
+                };
+            }
+            
+            /* ---------- ANIMACIÓN PRINCIPAL ---------- */
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                time++;
+                
+                // Efecto de pulso suave
+                const pulseScale = 1 + Math.sin(time * 0.05) * 0.05;
+                
+                // Dibujar borde
+                for (let i = 0; i < borderIndex; i++) {
+                    const b = border[i];
+                    const size = b.baseSize * pulseScale * (1 + Math.sin(time * 0.1 + i * 0.1) * 0.15);
+                    drawSmallHeart(b.x, b.y, size, '#d62828', 1);
+                }
+                
+                if (borderIndex < border.length) {
+                    borderIndex += 2;
+                }
+                
+                // Agregar relleno
+                if (borderIndex >= border.length && fill.length < MAX_FILL) {
+                    for (let i = 0; i < 3; i++) {
+                        fill.push(randomInsideHeart());
+                    }
+                }
+                
+                // Dibujar relleno con animación
+                fill.forEach((h, i) => {
+                    if (h.alpha < h.targetAlpha) {
+                        h.alpha += 0.015;
+                    }
+                    const size = h.baseSize * pulseScale * (1 + Math.sin(time * 0.08 + i * 0.05) * 0.1);
+                    drawSmallHeart(h.x, h.y, size, h.color, h.alpha);
+                });
+                
+                requestAnimationFrame(animate);
+            }
+            
+            animate();
+        }
+        
+        // Iniciar lluvia de corazones
+        function startHeartRain() {
+            const heartInterval = isMobile ? 300 : 250; // MÁS LLUVIA
+            setInterval(() => {
+                const fallingHeart = document.createElement('div');
+                fallingHeart.className = 'heart-tree';
+                fallingHeart.style.position = 'fixed';
+                fallingHeart.style.left = (Math.random() * window.innerWidth) + 'px';
+                fallingHeart.style.top = '-20px';
+                fallingHeart.style.zIndex = '15';
+                
+                // Tamaño variable para más variedad
+                const heartSize = Math.random() * (isMobile ? 8 : 10) + (isMobile ? 10 : 15);
+                fallingHeart.style.width = heartSize + 'px';
+                fallingHeart.style.height = heartSize + 'px';
+                
+                const colors = ['#ff1744', '#ff4569', '#ff6b8a', '#ff8fa3', '#ffb3c1', '#e91e63', '#f48fb1'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                
+                fallingHeart.innerHTML = `<style>
+                    .heart-tree:last-child::before,
+                    .heart-tree:last-child::after {
+                        background: ${color};
+                    }
+                </style>`;
+                
+                const fallDuration = Math.random() * 2 + 3; // 3-5 segundos
+                fallingHeart.style.animation = `fall ${fallDuration}s linear forwards`;
+                document.body.appendChild(fallingHeart);
+                
+                setTimeout(() => {
+                    fallingHeart.remove();
+                }, fallDuration * 1000);
+            }, heartInterval);
+        }
+        
+        // Iniciar el contador (se actualiza cada segundo)
+        setInterval(updateCounter, 1000);
+        
+        // Actualizar contador inmediatamente al cargar
+        updateCounter();
+        
+        // Mostrar la fecha actual para referencia
+        console.log("Fecha actual:", new Date().toLocaleDateString());
+        console.log("Fecha de inicio del amor:", loveStartDate.toLocaleDateString());
+        
+        // Puedes cambiar la fecha aquí arriba en la variable loveStartDate
+        // Recuerda: 
+        // - Enero = 0, Febrero = 1, Marzo = 2, etc.
+        // - new Date(2022, 5, 15, 14, 30, 0) = 15 de Junio de 2022, 14:30:00
+    </script>
+</body>
+</html>
